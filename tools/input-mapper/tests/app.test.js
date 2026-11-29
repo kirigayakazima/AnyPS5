@@ -220,6 +220,14 @@ test('cancelling replacement keeps the previous import report hidden and preserv
     assert.equal(app.get('preview').value, '');
 });
 
+test('a rejected import replaces the previous success status', async t => {
+    const app = await setup(t, 'import-feedback');
+    await app.importFile('first.ini', 'Cross = KEY:F\n');
+    await app.importFile('second.ini', 'NotAnAction = KEY:J\n');
+    assert.equal(app.get('status').textContent, 'Import rejected');
+    assert.equal(app.get('preview').value, 'Cross = KEY:F\n');
+});
+
 test('the import report is named by its translated heading', async t => {
     const app = await setup(t, 'report-name');
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -372,6 +380,7 @@ for (const [failure, detail, size, read] of [
             input.dispatchEvent(new Event('change'));
             await setImmediate();
             assert.equal(app.get('status').textContent, `Import failed: ${detail}`);
+            assert.equal(app.get('import-report').hidden, true);
 
             if (result === 'success') clipboard.resolve();
             else clipboard.reject(new Error('Clipboard unavailable'));

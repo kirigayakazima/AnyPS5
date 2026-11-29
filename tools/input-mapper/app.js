@@ -530,6 +530,7 @@ byId('file').addEventListener('change', async event => {
         if (result.errors.length) {
             importReport = result;
             saveRequest++;
+            setStatus('importRejected');
             renderImportReport();
             report.focus();
             return;
@@ -551,6 +552,8 @@ byId('file').addEventListener('change', async event => {
     } catch (error) {
         if (request !== replacementRequest) return;
         saveRequest++;
+        importReport = undefined;
+        byId('import-report').hidden = true;
         setStatus('importFailed', {message: error instanceof TypeError ? t('invalidUtf8') : diagnostic(locale, error.message)});
     }
 });
